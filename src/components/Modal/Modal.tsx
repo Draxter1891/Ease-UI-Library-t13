@@ -42,6 +42,9 @@ export interface ModalProps
   children?: React.ReactNode;
 }
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 const Modal = React.forwardRef<HTMLDivElement, ModalProps>(
   (
     {
@@ -61,6 +64,65 @@ const Modal = React.forwardRef<HTMLDivElement, ModalProps>(
     },
     ref,
   ) => {
+    const uid = React.useId();
+    const titleId = `${uid}-title`;
+    const descId = `${uid}-desc`;
+    const panelRef = React.useRef<HTMLDivElement | null>(null);
+    const onCloseRef = React.useRef(onClose);
+
+    React.useEffect(() => {
+      onCloseRef.current = onClose;
+    });
+
+    const setRefs = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        panelRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref],
+    );
+
+    // Move focus into the dialog on open, give it back on close.
+    React.useEffect(() => {
+      if (!isOpen) return;
+      const previous = document.activeElement as HTMLElement | null;
+      panelRef.current?.focus();
+      return () => previous?.focus?.();
+    }, [isOpen]);
+
+    // Escape closes; Tab wraps inside the dialog.
+    React.useEffect(() => {
+      if (!isOpen) return;
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") {
+          onCloseRef.current?.();
+          return;
+        }
+        if (e.key !== "Tab") return;
+        const panel = panelRef.current;
+        if (!panel) return;
+        const items = panel.querySelectorAll<HTMLElement>(FOCUSABLE);
+        if (items.length === 0) {
+          e.preventDefault();
+          panel.focus();
+          return;
+        }
+        const first = items[0];
+        const last = items[items.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || active === panel)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      };
+      document.addEventListener("keydown", onKeyDown);
+      return () => document.removeEventListener("keydown", onKeyDown);
+    }, [isOpen]);
+
     if (!isOpen) return null;
     const Comp = asChild ? Slot : "div";
 
@@ -69,26 +131,38 @@ const Modal = React.forwardRef<HTMLDivElement, ModalProps>(
         <div
           className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300"
           onClick={onClose}
+          aria-hidden="true"
         />
 
         <Comp
-          ref={ref}
+          ref={setRefs}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={title ? titleId : undefined}
+          aria-describedby={description ? descId : undefined}
+          tabIndex={-1}
           className={cn(
             modalVariants({ variant, size }),
-            "relative rounded-xl transform scale-100 transition-all duration-300 animate-fadeIn",
+            "relative rounded-xl transform scale-100 transition-all duration-300 animate-fadeIn focus:outline-none",
             className,
           )}
           {...props}
         >
           <div>
             {title && (
-              <h3 className="text-xl font-semibold mb-2 text-inherit">
+              <h3
+                id={titleId}
+                className="text-xl font-semibold mb-2 text-inherit"
+              >
                 {title}
               </h3>
             )}
 
             {description && (
-              <p className="dark:text-gray-300 mb-4 text-inherit">
+              <p
+                id={descId}
+                className="dark:text-gray-300 mb-4 text-inherit"
+              >
                 {description}
               </p>
             )}

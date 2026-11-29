@@ -8,7 +8,6 @@ type Props = {};
 
 const ComponentLayout = ({}: Props) => {
   const location = useLocation();
-  console.log(location);
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const { mode } = useSelector((state: RootState) => state.theme);
