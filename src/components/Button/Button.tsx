@@ -1,5 +1,5 @@
 import { Slot } from "@radix-ui/react-slot";
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
 import { cn } from "../../libs/utils";
@@ -8,10 +8,10 @@ import { entranceAnimations } from "../../libs/animations/entranceAnimation";
 import { hoverAnimations } from "../../libs/animations/hoverAnimation";
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
-  onClick?: () => void;
   animation?: keyof typeof entranceAnimations;
   hoverAnimation?: keyof typeof hoverAnimations;
 }
@@ -45,7 +45,7 @@ const buttonVariants = cva(
       variant: "primary",
       size: "default",
     },
-  }
+  },
 );
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -59,7 +59,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       hoverAnimation = "jiggle",
       ...props
     },
-    ref
+    ref,
   ) => {
     const Comp = asChild ? Slot : "button";
 
@@ -98,15 +98,24 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       });
     };
 
+    const setRefs = useCallback(
+      (node: HTMLButtonElement | null) => {
+        // 1. Update internal ref
+        buttonRef.current = node;
+
+        // 2. Forward the ref to the parent
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          // Using a type intersection or 'in' check avoids deprecated MutableRefObject
+          (ref as { current: HTMLButtonElement | null }).current = node;
+        }
+      },
+      [ref],
+    );
     return (
       <Comp
-        ref={(node) => {
-          buttonRef.current = node as HTMLButtonElement;
-          if (typeof ref === "function") ref(node as HTMLButtonElement);
-          else if (ref)
-            (ref as React.MutableRefObject<HTMLButtonElement | null>).current =
-              node;
-        }}
+        ref={setRefs}
         className={cn(buttonVariants({ variant, size, className }))}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
@@ -115,7 +124,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       />
     );
-  }
+  },
 );
 Button.displayName = "Button";
 export { Button, buttonVariants };
