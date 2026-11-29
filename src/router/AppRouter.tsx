@@ -56,7 +56,7 @@ const AppRouter = () => {
             },
             {
               path: "navbar",
-              element: <NavbarPage />,
+              element: <ComingSoon />,
             },
             {
               path: "tooltip",

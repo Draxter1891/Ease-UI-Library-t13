@@ -98,7 +98,7 @@ const InputPage = () => {
               <FloatingLabelInput label="Floating" placeholder="" />
               <InputWithIcon label="Search" icon={<Search />} />
               <PasswordInput label="Password" />
-              <NumberInput label="Age" onChange={(v) => console.log(v)} />
+              <NumberInput label="Age" defaultValue={5} min={0} max={10} step={5} onChange={console.log} />
             </div>
           </ComponentDemo>
         </div>
