@@ -48,7 +48,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:lib": "vite build -c vite.lib.config.ts && tsc -p tsconfig.lib.json",
+    "build:lib": "rimraf dist-lib && vite build -c vite.lib.config.ts && tsc -p tsconfig.lib.json",
     "typecheck": "tsc -p tsconfig.app.json",
     "prepack": "npm run build:lib",
     "preview": "vite preview"
@@ -74,6 +74,7 @@
     "@vitejs/plugin-react": "^5.0.3",
     "react-redux": "^9.2.0",
     "react-router": "^7.9.5",
+    "rimraf": "^6.1.4",
     "tailwindcss": "^4.1.16",
     "typescript": "^5.8.3",
     "vite": "^7.1.7"
