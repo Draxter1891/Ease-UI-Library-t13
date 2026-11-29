@@ -34,11 +34,12 @@ export default defineConfig({
       // formats: ["es", "cjs"],
       // fileName: (format) => (format === "es" ? "index.js" : "index.cjs"),
       // cssFileName: "style",
-      formats:["es"],
-      fileName: ()=>"index.js",
+      formats: ["es"],
+      fileName: () => "index.js",
       cssFileName: "style",
     },
     rollupOptions: {
+      output: { banner: '"use client";' },
       external: (id) =>
         external.some((dep) => id === dep || id.startsWith(dep + "/")),
     },

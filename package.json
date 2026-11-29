@@ -51,7 +51,8 @@
     "build:lib": "rimraf dist-lib && vite build -c vite.lib.config.ts && tsc -p tsconfig.lib.json",
     "typecheck": "tsc -p tsconfig.app.json",
     "prepack": "npm run build:lib",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint ."
   },
   "peerDependencies": {
     "react": "^18.3.1 || ^19.0.0",
@@ -66,17 +67,23 @@
     "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@reduxjs/toolkit": "^2.9.2",
     "@tailwindcss/vite": "^4.1.16",
     "@types/node": "^26.2.0",
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^5.0.3",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.14.0",
     "react-redux": "^9.2.0",
     "react-router": "^7.9.5",
     "rimraf": "^6.1.4",
     "tailwindcss": "^4.1.16",
     "typescript": "^5.8.3",
+    "typescript-eslint": "^8.74.0",
     "vite": "^7.1.7"
   }
 }
