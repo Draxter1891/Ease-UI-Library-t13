@@ -26,26 +26,36 @@ export interface FloatingLabelProps
 export const FloatingLabelInput = React.forwardRef<
   HTMLInputElement,
   FloatingLabelProps
->(({ label, size = "md", className, ...props }, ref) => {
+>(({ label, size = "md", className, id, onChange, onFocus, onBlur, ...props }, ref) => {
+  const generatedId = React.useId();
+  const inputId = id ?? generatedId;
   const [focused, setFocused] = useState(false);
-  const filled = !!(props.value ?? props.defaultValue);
+  const isControlled = props.value !== undefined;
+  const [typed, setTyped] = useState(String(props.defaultValue ?? "") !== "");
+  const filled = isControlled ? String(props.value) !== "" : typed;
   const shrink = focused || filled;
   return (
     <div className={wrapper()}>
       <input
+        id={inputId}
         ref={ref}
         {...props}
+        onChange={(e) => {
+          if (!isControlled) setTyped(e.target.value !== "");
+          onChange?.(e);
+        }}
         onFocus={(e) => {
           setFocused(true);
-          props.onFocus?.(e);
+          onFocus?.(e);
         }}
         onBlur={(e) => {
           setFocused(false);
-          props.onBlur?.(e);
+          onBlur?.(e);
         }}
         className={cn(inputCls({ size }), className)}
       />
       <label
+        htmlFor={inputId}
         className={cn(
           "absolute left-0 top-2 origin-left text-gray-500 pointer-events-none transform transition-all",
           shrink ? "-translate-y-4 scale-75" : "translate-y-0 scale-100"

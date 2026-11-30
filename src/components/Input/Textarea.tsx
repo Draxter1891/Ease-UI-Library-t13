@@ -23,13 +23,21 @@ export interface TextareaProps
 }
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ label, size, className, ...props }, ref) => {
+  ({ label, size, className, id, ...props }, ref) => {
+    const generatedId = React.useId();
+    const textareaId = id ?? generatedId;
     return (
       <div className="flex flex-col gap-1">
         {label && (
-          <label className="text-sm font-medium text-gray-700">{label}</label>
+          <label
+            htmlFor={textareaId}
+            className="text-sm font-medium text-gray-700"
+          >
+            {label}
+          </label>
         )}
         <textarea
+          id={textareaId}
           ref={ref}
           className={cn(textareaCls({ size }), className)}
           {...props}

@@ -41,6 +41,10 @@ export interface InputProps
   error?: string;
   id?: string;
   size?: "sm" | "md" | "lg";
+  /** Rendered inside the input box, vertically centred, at the start. */
+  startAdornment?: React.ReactNode;
+  /** Rendered inside the input box, vertically centred, at the end. */
+  endAdornment?: React.ReactNode;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -54,14 +58,19 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       tone,
       disabled,
       id,
+      startAdornment,
+      endAdornment,
+      "aria-describedby": ariaDescribedBy,
       ...props
     },
     ref,
   ) => {
-    const inputId =
-      id ||
-      React.useId?.() ||
-      `input-${Math.random().toString(36).slice(2, 9)}`;
+    const generatedId = React.useId();
+    const inputId = id || generatedId;
+    const messageId = error || hint ? `${inputId}-message` : undefined;
+    const describedBy =
+      [ariaDescribedBy, messageId].filter(Boolean).join(" ") || undefined;
+    const resolvedTone = tone ?? (error ? "error" : undefined);
     return (
       <div className="flex flex-col gap-1 w-full">
         {label && (
@@ -72,17 +81,40 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             {label}
           </label>
         )}
-        <input
-          id={inputId}
-          ref={ref}
-          className={cn(inputVariants({ size, tone, disabled }), className)}
-          disabled={disabled ?? false}
-          {...props}
-        />
+        <div className="relative">
+          {startAdornment && (
+            <span className="absolute left-4 top-1/2 flex -translate-y-1/2 items-center">
+              {startAdornment}
+            </span>
+          )}
+          <input
+            id={inputId}
+            ref={ref}
+            aria-invalid={error || resolvedTone === "error" ? true : undefined}
+            className={cn(
+              inputVariants({ size, tone: resolvedTone, disabled }),
+              startAdornment && "pl-12",
+              endAdornment && "pr-12",
+              className,
+            )}
+            disabled={disabled ?? false}
+            {...props}
+            aria-describedby={describedBy}
+          />
+          {endAdornment && (
+            <span className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center">
+              {endAdornment}
+            </span>
+          )}
+        </div>
         {error ? (
-          <p className="text-sm text-red-500">{error}</p>
+          <p id={messageId} className="text-sm text-red-500">
+            {error}
+          </p>
         ) : hint ? (
-          <p className="text-sm text-gray-500">{hint}</p>
+          <p id={messageId} className="text-sm text-gray-500">
+            {hint}
+          </p>
         ) : null}
       </div>
     );

@@ -3,7 +3,7 @@ import { Input, type InputProps } from "./Input";
 import { cn } from "../../libs/utils";
 import gsap from "gsap";
 
-type Props = InputProps & {
+type Props = Omit<InputProps, "startAdornment" | "endAdornment"> & {
   icon?: React.ReactNode;
   iconPosition?: "left" | "right";
   iconColor?: string;
@@ -23,7 +23,7 @@ export const InputWithIcon = React.forwardRef<HTMLInputElement, Props>(
     ref
   ) => {
     const wrapperRef = useRef<HTMLDivElement | null>(null);
-    const iconRef = useRef<HTMLDivElement | null>(null);
+    const iconRef = useRef<HTMLSpanElement | null>(null);
 
     useEffect(() => {
       if (!animated || !iconRef.current || !wrapperRef.current) return;
@@ -57,49 +57,36 @@ export const InputWithIcon = React.forwardRef<HTMLInputElement, Props>(
       };
     }, [animated, iconColor]);
 
-    const paddingClass = icon
-      ? iconPosition === "left"
-        ? "pl-12"
-        : "pr-12"
-      : "";
+    // Tone colours (error/success) must not be overridden by the default look.
+    const defaultTone = (props.tone ?? (props.error ? "error" : "default")) === "default";
+
+    const iconNode = icon ? (
+      <span
+        ref={iconRef}
+        className={cn(
+          "pointer-events-none flex text-gray-400 transition-all duration-200",
+          animated && "will-change-transform will-change-color"
+        )}
+        style={{ color: iconColor }}
+      >
+        {icon}
+      </span>
+    ) : undefined;
 
     return (
-      <div ref={wrapperRef} className="relative w-full">
-        {icon && iconPosition === "left" && (
-          <div
-            ref={iconRef}
-            className={cn(
-              "absolute left-4 top-11 -translate-y-1/2 text-gray-400 transition-all duration-200 pointer-events-none",
-              animated && "will-change-transform will-change-color"
-            )}
-            style={{ color: iconColor }}
-          >
-            {icon}
-          </div>
-        )}
-
+      <div ref={wrapperRef} className="w-full">
         <Input
           ref={ref}
           {...props}
+          startAdornment={iconPosition === "left" ? iconNode : undefined}
+          endAdornment={iconPosition === "right" ? iconNode : undefined}
           className={cn(
-            "rounded-xl border border-gray-300 bg-white shadow-sm hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200",
-            paddingClass,
+            "rounded-xl border bg-white shadow-sm transition-all duration-200",
+            defaultTone &&
+              "border-gray-300 hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200",
             className
           )}
         />
-
-        {icon && iconPosition === "right" && (
-          <div
-            ref={iconRef}
-            className={cn(
-              "absolute right-1/2 top-1/2 -translate-y-1/2 text-gray-400 transition-all duration-200 pointer-events-none",
-              animated && "will-change-transform will-change-color"
-            )}
-            style={{ color: iconColor }}
-          >
-            {icon}
-          </div>
-        )}
       </div>
     );
   }

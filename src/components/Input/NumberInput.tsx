@@ -13,9 +13,6 @@ type NumberProps = Omit<
   max?: number;
 };
 
-const clamp = (n: number, min?: number, max?: number) =>
-  Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
-
 export const NumberInput = React.forwardRef<HTMLInputElement, NumberProps>(
   (
     { value, defaultValue, onChange, step = 1, min, max, disabled, ...props },
@@ -36,7 +33,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberProps>(
     };
 
     return (
-      <div className="flex items-stretch gap-2">
+      <div className="flex gap-2 h-fit items-end">
         <div className="flex-1">
           <Input
             {...props}
@@ -52,13 +49,13 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberProps>(
             }
           />
         </div>
-        <div className="flex flex-col gap-1">
+        <div className=" flex flex-row gap-1">
           <button
             type="button"
             aria-label="Increase"
             disabled={!!disabled}
             onClick={() => bump(1)}
-            className="px-3 py-1 bg-gray-100 rounded"
+            className="px-3 py-1 h-full bg-gray-100 hover:bg-gray-200 active:bg-gray-300 active:scale-95 rounded-md text-gray-700 text-xl font-extrabold select-none transition duration-150 ease-out"
           >
             +
           </button>
@@ -67,7 +64,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberProps>(
             aria-label="Decrease"
             disabled={!!disabled}
             onClick={() => bump(-1)}
-            className="px-3 py-1 bg-gray-100 rounded"
+            className="px-3 py-1 h-full bg-gray-100 hover:bg-gray-200 active:bg-gray-300 active:scale-95 rounded-md text-gray-700 text-xl font-extrabold select-none transition duration-150 ease-out"
           >
             −
           </button>
