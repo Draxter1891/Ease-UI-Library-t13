@@ -283,7 +283,7 @@ Dark variants (`dark:`) currently follow the operating system's color scheme.
 ## Known limitations
  
 - `Modal` does not close on the Escape key and does not trap focus yet.
-- `Tooltip` is positioned with CSS only. It can be clipped by a parent with `overflow: hidden` and does not flip near the edge of the viewport.
+- `Tooltip` is positioned with CSS only. It can be clipped by a parent with `overflow: hidden` and does not flip near the edge of the viewport. A single child element is used as the trigger, so it must be focusable (button or link).
 - Animations do not yet respect the `prefers-reduced-motion` setting.
 - Dark styling follows the operating system setting, not a class or attribute you control.
 ## Development

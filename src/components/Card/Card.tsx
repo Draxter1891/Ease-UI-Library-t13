@@ -1,12 +1,13 @@
-import React, { useRef } from "react";
-import { Slot } from "@radix-ui/react-slot";
+import React, { useEffect, useRef } from "react";
+import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../libs/utils";
 import { hoverAnimations } from "../../libs/animations/hoverAnimation";
+import { entranceAnimations } from "../../libs/animations/entranceAnimation";
 import gsap from "gsap";
 
 const cardVariants = cva(
-  "rounded-lg transition-all duration-300 cursor-pointer overflow-hidden",
+  "rounded-lg transition-all duration-300 overflow-hidden",
   {
     variants: {
       variant: {
@@ -45,6 +46,7 @@ export interface CardProps
   ratio?: "square" | "16:9" | "4:3";
   footer?: React.ReactNode;
   animate?: boolean;
+  animationType?: keyof typeof entranceAnimations;
   hoverAnimation?: keyof typeof hoverAnimations;
 }
 
@@ -61,8 +63,13 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       ratio = "16:9",
       size,
       footer,
-      animate = true,
+      animate = false,
+      animationType = "fadeIn",
       hoverAnimation = "none",
+      onMouseEnter,
+      onMouseLeave,
+      onMouseDown,
+      onMouseUp,
       ...props
     },
     ref
@@ -89,25 +96,35 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     //   });
     // };
 
-    const handleMouseEnter = () => {
+    useEffect(() => {
+      const el = cardRef.current;
+      if (!animate || !el) return;
+      entranceAnimations[animationType]?.(el);
+    }, [animate, animationType]);
+
+    const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+      onMouseEnter?.(e);
       const el = cardRef.current;
       if (!el) return;
       hoverAnimations[hoverAnimation]?.(el);
     };
 
-    const handleMouseLeave = () => {
+    const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+      onMouseLeave?.(e);
       const el = cardRef.current;
       if (!el) return;
       hoverAnimations.reset(el);
     };
 
-    const handleMouseDown = () => {
+    const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+      onMouseDown?.(e);
       const el = cardRef.current;
       if (!el) return;
       gsap.to(el, { scale: 0.95, duration: 0.1, ease: "power1.inOut" });
     };
 
-    const handleMouseUp = () => {
+    const handleMouseUp = (e: React.MouseEvent<HTMLDivElement>) => {
+      onMouseUp?.(e);
       const el = cardRef.current;
       if (!el) return;
       gsap.to(el, { scale: 1.05, duration: 0.1, ease: "back.out(2)" });
@@ -131,9 +148,12 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         onMouseLeave={handleMouseLeave}
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
-        className={cn(cardVariants({ variant, size }), className)}
-        role="article"
-        tabIndex={0}
+        className={cn(
+          cardVariants({ variant, size }),
+          props.onClick && "cursor-pointer",
+          className
+        )}
+        {...(asChild ? {} : { role: "article" })}
         {...props}
       >
         {image && (
@@ -147,14 +167,14 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         )}
 
         {title && (
-          <h3 className="font-semibold text-lg mb-2 text-[inherit]">{title}</h3>
+          <h3 className="font-semibold text-lg mb-2 text-inherit">{title}</h3>
         )}
 
         {description && (
-          <p className="text-gray-500 mb-4 text-[inherit]">{description}</p>
+          <p className="mb-4 text-inherit">{description}</p>
         )}
 
-        {children}
+        {asChild ? <Slottable>{children}</Slottable> : children}
 
         {footer && <div className="mt-4">{footer}</div>}
       </Comp>

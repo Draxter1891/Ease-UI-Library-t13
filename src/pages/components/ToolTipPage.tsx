@@ -69,7 +69,7 @@ import { Tooltip } from "@/components/Tooltip/Tooltip";
               <Button size="sm" variant="outline">Bottom</Button>
             </Tooltip>
             <Tooltip content="Displayed to the left" position="left" variant="light">
-              <Button size="sm" variant="dark">Left</Button>
+              <Button size="sm" variant="dark" className="border border-gray-400">Left</Button>
             </Tooltip>
           </div>
         </ComponentDemo>
